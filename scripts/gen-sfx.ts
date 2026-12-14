@@ -26,7 +26,24 @@ function save(name: string, x: Float32Array) {
 const noise = (sec: number) => { const x = mk(sec); for (let i = 0; i < x.length; i++) x[i] = rnd(); return x; };
 
 // rain loop
-{ let x = highpass(lowpass(noise(6), 0.5), 0.02); for (let i = 0; i < x.length; i++) x[i] *= 0.7 + 0.3 * Math.sin(i / 900) ; save("rain", loopFade(norm(x, 0.6))); }
+{
+  // নরম বেড: নিচু ফ্রিকোয়েন্সির গুমগুম (হিস নেই)
+  const bed = lowpass(noise(6), 0.06);
+  // বৃষ্টির ফোঁটা: ছোট ছোট টুপ শব্দ, এলোমেলো সময়ে
+  const drops = mk(6);
+  for (let n = 0; n < 6 * 260; n++) {
+    const start = Math.floor(((rnd() + 1) / 2) * (drops.length - 400));
+    const amp = 0.25 + ((rnd() + 1) / 2) * 0.75;
+    for (let i = 0; i < 360; i++) {
+      const t = i / SR;
+      drops[start + i] += Math.sin(2 * Math.PI * (700 + ((rnd() + 1) / 2) * 600) * t) * Math.exp(-t * 90) * amp * 0.12;
+    }
+  }
+  const x = mk(6);
+  for (let i = 0; i < x.length; i++) x[i] = bed[i] * 2.2 + drops[i];
+  lowpass(x, 0.35);
+  save("rain", loopFade(norm(x, 0.6)));
+}
 // thunder
 { const x = lowpass(noise(4.5), 0.03); for (let i = 0; i < x.length; i++) { const t = i / SR; x[i] *= env(t, 0.05, 1.1) * (1 + 0.6 * Math.sin(t * 17)); } save("thunder", norm(x, 0.95)); }
 // whoosh
