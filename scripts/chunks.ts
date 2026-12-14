@@ -9,4 +9,5 @@ const sec = parseFloat(execFileSync("ffprobe", ["-v", "error", "-show_entries", 
 const total = Math.ceil(sec * FPS);
 const size = Math.ceil(total / n);
 const include = Array.from({ length: n }, (_, i) => ({ idx: String(i).padStart(2, "0"), start: i * size, end: Math.min(total - 1, (i + 1) * size - 1) })).filter((c) => c.start <= c.end);
-console.log(JSON.stringify({ total, seconds: sec, include }));
+console.error(`total=${total} seconds=${sec}`);
+console.log(JSON.stringify({ include }));
